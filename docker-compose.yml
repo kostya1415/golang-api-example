@@ -1,0 +1,35 @@
+version: '3.7'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/go/Dockerfile
+      args:
+        - DB_MIGRATION_TAG=mysql
+    restart: unless-stopped
+    tty: true
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "8000:${APP_PORT_GRPC}"
+    networks:
+      - go_network
+  db:
+    image: mariadb:latest
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+      - MYSQL_DATABASE=${DB_DATABASE}
+      - MYSQL_USER=${DB_USERNAME}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - ./docker/mariadb/data:/var/lib/mysql
+    ports:
+      - "3306:${DB_PORT}"
+    networks:
+      - go_network
+    restart: unless-stopped
+
+networks:
+  go_network:
+    external: true
