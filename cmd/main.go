@@ -1,6 +1,8 @@
 package main
 
 import (
+	"coupons/config"
+	"coupons/log"
 	"fmt"
 	"os"
 	"os/signal"
@@ -9,6 +11,15 @@ import (
 
 func main() {
 	fmt.Println("Welcome to Coupons API!")
+
+	logger := log.NewLogger()
+	_, err := config.NewConfig()
+
+	if err != nil {
+		logger.Error().Err(err).Msg("")
+	}
+
+	// todo
 
 	quit := make(chan os.Signal)
 	signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
