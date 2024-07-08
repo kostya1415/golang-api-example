@@ -7,4 +7,8 @@ This project was created to study Golang
 ### Tooltips in the console
 
 - Generate proto package file `make proto`
+- Generate migration file `make migration name={migration name}`
+- Migrate file `make migrate step=1`
+- Rollback migration `make migrate-down step=1`
+- Install latest migration version `make migration-version v={version}`
 - Update golang dependencies `go mod tidy -v`

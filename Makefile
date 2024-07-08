@@ -1,2 +1,18 @@
+include .env
+
+step ?=
+
 proto:
-	protoc --proto_path=protos --go_out=grpc --go_opt=paths=source_relative --go-grpc_out=grpc --go-grpc_opt=paths=source_relative coupons.proto
+	protoc --proto_path=pkg --go_out=pkg/proto_gen --go_opt=paths=source_relative --go-grpc_out=pkg/proto_gen --go-grpc_opt=paths=source_relative coupons.proto
+
+migration:
+	migrate create -ext sql -dir migrations -seq $(name)
+
+migrate:
+	migrate -path ./migrations -database "mysql://${DB_USERNAME}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_DATABASE}" up $(step)
+
+migration-version:
+	migrate -path ./migrations -database "mysql://${DB_USERNAME}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_DATABASE}" force $(v)
+
+migrate-down:
+	migrate -path ./migrations -database "mysql://${DB_USERNAME}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_DATABASE}" down $(step)
