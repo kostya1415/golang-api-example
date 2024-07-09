@@ -6,7 +6,7 @@ This project was created to study Golang
 
 ### Tooltips in the console
 
-- Generate proto package file `make proto`
+- Generate proto package file `make proto-gen`
 - Generate migration file `make migration name={migration name}`
 - Migrate file `make migrate step=1`
 - Rollback migration `make migrate-down step=1`

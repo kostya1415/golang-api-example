@@ -1,4 +1,5 @@
 /.env
 /.idea
 /docker/mariadb/
-pkg/proto_gen/*
+coupons/coupons_gen/*
+!coupons/coupons_gen/.gitkeep

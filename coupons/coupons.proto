@@ -1,22 +1,24 @@
 syntax = "proto3";
 package coupons;
-option go_package = "proto.coupons";
+option go_package = "coupons.gen";
 
 service GrpcCouponsService {
 
-  rpc CreateCoupon(CouponRequest) returns (CouponResponse) {}
+  rpc CreateCoupon(CreateCouponRequest) returns (CouponResponse) {}
+
+  rpc GetCoupon(GetCouponRequest) returns (CouponResponse) {}
 
   rpc GetCoupons(GetCouponsRequest) returns (CouponsListResponse) {}
 
-  rpc EditCoupon(CouponRequest) returns (CouponResponse) {}
+  rpc EditCoupon(EditCouponRequest) returns (CouponResponse) {}
 
   rpc DeleteCoupon(DeleteCouponRequest) returns (DeletedResponse) {}
 }
 
-message CouponRequest {
-  string Title = 2;
-  optional string Description = 3;
-  optional string Promocode = 4;
+message CreateCouponRequest {
+  string Title = 1;
+  optional string Description = 2;
+  optional string Promocode = 3;
 }
 
 message CouponResponse {
@@ -26,9 +28,13 @@ message CouponResponse {
   string Promocode = 4;
 }
 
+message GetCouponRequest {
+  string Id = 1;
+}
+
 message GetCouponsRequest {
-  optional int32 Page = 1;
-  optional int32 Limit = 2;
+  optional uint32 Page = 1;
+  optional uint32 Limit = 2;
   optional string Id = 3;
   optional string Title = 4;
 }
@@ -39,6 +45,13 @@ message CouponsListResponse {
   int32 Total = 3;
   int32 Pages = 4;
   repeated CouponResponse Coupons = 5;
+}
+
+message EditCouponRequest {
+  string Uuid = 1;
+  string Title = 2;
+  optional string Description = 3;
+  optional string Promocode = 4;
 }
 
 message DeleteCouponRequest {
