@@ -40,10 +40,10 @@ message GetCouponsRequest {
 }
 
 message CouponsListResponse {
-  int32 Page = 1;
-  int32 Limit = 2;
-  int32 Total = 3;
-  int32 Pages = 4;
+  uint32 Page = 1;
+  uint32 Limit = 2;
+  uint32 Total = 3;
+  uint32 Pages = 4;
   repeated CouponResponse Coupons = 5;
 }
 
