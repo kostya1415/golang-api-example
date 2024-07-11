@@ -45,7 +45,7 @@ func (uc *CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon
 	return couponResp, nil
 }
 
-func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.UpdateCoupon) (dto.Coupon, error) {
+func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) (dto.Coupon, error) {
 
 	if couponReq.Promocode != nil {
 		couponDup, err := uc.r.GetByPromocode(ctx, *couponReq.Promocode)
@@ -72,21 +72,21 @@ func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.UpdateCoupon
 	return couponResp, nil
 }
 
-func (uc *CouponUserCase) GetList(ctx context.Context, params dto.GetListCoupons) (dto.PaginationCoupons, error) {
+func (uc *CouponUserCase) GetList(ctx context.Context, params dto.GetCoupons) (dto.CouponListPagination, error) {
 
 	couponsResp, err := uc.r.GetList(ctx, params)
 
 	if err != nil {
-		return dto.PaginationCoupons{}, fmt.Errorf("uc coupon list: %w", err)
+		return dto.CouponListPagination{}, fmt.Errorf("uc coupon list: %w", err)
 	}
 
 	totalResp, err := uc.r.GetListTotal(ctx, params)
 
 	if err != nil {
-		return dto.PaginationCoupons{}, fmt.Errorf("uc coupon list count: %w", err)
+		return dto.CouponListPagination{}, fmt.Errorf("uc coupon list count: %w", err)
 	}
 
-	pgn := dto.PaginationCoupons{
+	pgn := dto.CouponListPagination{
 		Page:  params.Page,
 		Limit: params.Limit,
 		Pages: uint32(math.Ceil(float64(totalResp) / float64(params.Limit))),
@@ -97,7 +97,7 @@ func (uc *CouponUserCase) GetList(ctx context.Context, params dto.GetListCoupons
 	return pgn, nil
 }
 
-func (uc *CouponUserCase) GetById(ctx context.Context, uuid uuid.UUID) (dto.Coupon, error) {
+func (uc *CouponUserCase) GetByUuid(ctx context.Context, uuid uuid.UUID) (dto.Coupon, error) {
 
 	couponResp, err := uc.r.GetByUuid(ctx, uuid)
 

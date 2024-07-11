@@ -8,7 +8,7 @@ service GrpcCouponsService {
 
   rpc GetCoupon(GetCouponRequest) returns (CouponResponse) {}
 
-  rpc GetCoupons(GetCouponsRequest) returns (CouponsListResponse) {}
+  rpc GetCoupons(GetCouponsRequest) returns (CouponListPaginationResponse) {}
 
   rpc EditCoupon(EditCouponRequest) returns (CouponResponse) {}
 
@@ -39,7 +39,7 @@ message GetCouponsRequest {
   optional string Title = 4;
 }
 
-message CouponsListResponse {
+message CouponListPaginationResponse {
   uint32 Page = 1;
   uint32 Limit = 2;
   uint32 Total = 3;
@@ -49,7 +49,7 @@ message CouponsListResponse {
 
 message EditCouponRequest {
   string Uuid = 1;
-  string Title = 2;
+  optional string Title = 2;
   optional string Description = 3;
   optional string Promocode = 4;
 }

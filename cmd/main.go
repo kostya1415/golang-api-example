@@ -2,7 +2,7 @@ package main
 
 import (
 	"coupons/coupons/config"
-	"coupons/coupons/log"
+	"coupons/log"
 	"fmt"
 	"os"
 	"os/signal"

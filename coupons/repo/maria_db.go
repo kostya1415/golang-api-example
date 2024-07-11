@@ -51,7 +51,7 @@ func (repo *CouponMariaDb) Create(ctx context.Context, coupon dto.CreateCoupon) 
 	return uuidVal, nil
 }
 
-func (repo *CouponMariaDb) Update(ctx context.Context, coupon dto.UpdateCoupon) error {
+func (repo *CouponMariaDb) Update(ctx context.Context, coupon dto.EditCoupon) error {
 	if coupon.Title == nil && coupon.Description == nil && coupon.Promocode == nil {
 		repo.log.Error().Ctx(ctx).Msg("repo empty coupon update data")
 		return errs.NewErrorBadQuery()
@@ -102,7 +102,7 @@ func (repo *CouponMariaDb) Update(ctx context.Context, coupon dto.UpdateCoupon) 
 	return nil
 }
 
-func (repo *CouponMariaDb) GetList(ctx context.Context, params dto.GetListCoupons) ([]dto.Coupon, error) {
+func (repo *CouponMariaDb) GetList(ctx context.Context, params dto.GetCoupons) ([]dto.Coupon, error) {
 	builder := squirrel.
 		Select("uuid", "title", "description", "promocode").
 		From(couponsTable).
@@ -148,7 +148,7 @@ func (repo *CouponMariaDb) GetList(ctx context.Context, params dto.GetListCoupon
 	return list, nil
 }
 
-func (repo *CouponMariaDb) GetListTotal(ctx context.Context, params dto.GetListCoupons) (uint32, error) {
+func (repo *CouponMariaDb) GetListTotal(ctx context.Context, params dto.GetCoupons) (uint32, error) {
 	builder := squirrel.
 		Select("COUNT(*) AS total").
 		From(couponsTable)
@@ -267,7 +267,7 @@ func (repo *CouponMariaDb) DeleteByUuid(ctx context.Context, uuidVal uuid.UUID) 
 	return nil
 }
 
-func (repo *CouponMariaDb) setListFilter(builder squirrel.SelectBuilder, params dto.GetListCoupons) squirrel.SelectBuilder {
+func (repo *CouponMariaDb) setListFilter(builder squirrel.SelectBuilder, params dto.GetCoupons) squirrel.SelectBuilder {
 	if params.Title != "" {
 		builder.Where("title LIKE ?", fmt.Sprint("%", params.Title, "%"))
 	}

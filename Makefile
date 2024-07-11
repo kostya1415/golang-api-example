@@ -3,7 +3,7 @@ include .env
 step ?=
 
 proto-gen:
-	protoc --proto_path=coupons --go_out=coupons/coupons_gen --go_opt=paths=source_relative --go-grpc_out=coupons/coupons_gen --go-grpc_opt=paths=source_relative coupons.proto
+	protoc --proto_path=coupons/coupons_gen --go_out=coupons/coupons_gen --go_opt=paths=source_relative --go-grpc_out=coupons/coupons_gen --go-grpc_opt=paths=source_relative coupons.proto
 
 migration:
 	migrate create -ext sql -dir migrations -seq $(name)

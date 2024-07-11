@@ -3,3 +3,4 @@
 /docker/mariadb/
 coupons/coupons_gen/*
 !coupons/coupons_gen/.gitkeep
+!coupons/coupons_gen/coupons.proto

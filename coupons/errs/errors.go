@@ -52,3 +52,19 @@ func (e ErrorBadQuery) Error() string {
 func (e ErrorBadQuery) GRPCStatus() *status.Status {
 	return status.New(codes.Internal, e.Error())
 }
+
+type ErrorInvalidData struct {
+	msg string
+}
+
+func NewErrorInvalidData(msg string) ErrorInvalidData {
+	return ErrorInvalidData{msg: msg}
+}
+
+func (e ErrorInvalidData) Error() string {
+	return e.msg
+}
+
+func (e ErrorInvalidData) GRPCStatus() *status.Status {
+	return status.New(codes.InvalidArgument, e.Error())
+}
