@@ -36,3 +36,19 @@ func (e ErrorNotFound) Error() string {
 func (e ErrorNotFound) GRPCStatus() *status.Status {
 	return status.New(codes.NotFound, e.Error())
 }
+
+type ErrorBadQuery struct {
+	msg string
+}
+
+func NewErrorBadQuery() ErrorBadQuery {
+	return ErrorBadQuery{msg: "error executing request"}
+}
+
+func (e ErrorBadQuery) Error() string {
+	return e.msg
+}
+
+func (e ErrorBadQuery) GRPCStatus() *status.Status {
+	return status.New(codes.Internal, e.Error())
+}
