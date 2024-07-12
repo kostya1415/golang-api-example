@@ -1,13 +1,19 @@
 package dto
 
 import (
+	"coupons/coupons/errs"
+	"coupons/internal/validator"
 	"github.com/google/uuid"
 )
 
 type CreateCoupon struct {
-	Title       string
-	Description string
-	Promocode   string
+	Title       string `validate:"required,max=255"`
+	Description string `validate:"max=65535"`
+	Promocode   string `validate:"required,max=255"`
+}
+
+func (e CreateCoupon) Validate(v *validator.Validator) error {
+	return v.ValidateStruct(e)
 }
 
 type EditCoupon struct {
@@ -17,8 +23,29 @@ type EditCoupon struct {
 	Promocode   *string
 }
 
+func (e EditCoupon) Validate(v *validator.Validator) error {
+
+	if e.Title == nil && e.Description == nil && e.Promocode == nil {
+		return errs.NewErrorInvalidData("at least one updated field must be filled in")
+	}
+
+	return v.ValidateStruct(struct {
+		Title       string `validate:"max=255"`
+		Description string `validate:"max=65535"`
+		Promocode   string `validate:"max=255"`
+	}{
+		Title:       *e.Title,
+		Description: *e.Description,
+		Promocode:   *e.Promocode,
+	})
+}
+
 type GetCoupons struct {
 	Page  uint32
 	Limit uint32
-	Title string
+	Title string `validate:"max=255"`
+}
+
+func (e GetCoupons) Validate(v *validator.Validator) error {
+	return v.ValidateStruct(e)
 }

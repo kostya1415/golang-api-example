@@ -2,6 +2,7 @@ package dto
 
 import (
 	"coupons/coupons/coupons_gen"
+	"coupons/coupons/errs"
 	"github.com/google/uuid"
 )
 
@@ -11,10 +12,6 @@ type CreateCouponRequest struct {
 
 func NewCreateCouponRequest(req *coupons_gen.CreateCouponRequest) CreateCouponRequest {
 	return CreateCouponRequest{CreateCouponRequest: req}
-}
-
-func (req CreateCouponRequest) Validate() error {
-	return nil // todo
 }
 
 func (req CreateCouponRequest) ToEntity() (CreateCoupon, error) {
@@ -33,12 +30,13 @@ func NewGetCouponRequest(req *coupons_gen.GetCouponRequest) GetCouponRequest {
 	return GetCouponRequest{GetCouponRequest: req}
 }
 
-func (req GetCouponRequest) Validate() error {
-	return nil // todo
-}
-
 func (req GetCouponRequest) ToUuid() (uuid.UUID, error) {
-	return uuid.Parse(req.GetId())
+	uuidVal, err := uuid.Parse(req.Id)
+	if err != nil {
+		return uuid.UUID{}, errs.NewErrorInvalidData("invalid uuid: " + err.Error())
+	}
+
+	return uuidVal, nil
 }
 
 type GetCouponsRequest struct {
@@ -47,10 +45,6 @@ type GetCouponsRequest struct {
 
 func NewGetCouponsRequest(req *coupons_gen.GetCouponsRequest) GetCouponsRequest {
 	return GetCouponsRequest{GetCouponsRequest: req}
-}
-
-func (req GetCouponsRequest) Validate() error {
-	return nil // todo
 }
 
 func (req GetCouponsRequest) ToEntity(defLimit uint32) (GetCoupons, error) {
@@ -79,15 +73,10 @@ func NewEditCouponRequest(req *coupons_gen.EditCouponRequest) EditCouponRequest 
 	return EditCouponRequest{EditCouponRequest: req}
 }
 
-func (req EditCouponRequest) Validate() error {
-	// todo don't forget validate that at least one field is filled in
-	return nil // todo
-}
-
 func (req EditCouponRequest) ToEntity() (EditCoupon, error) {
 	uuidVal, err := uuid.Parse(req.Uuid)
 	if err != nil {
-		return EditCoupon{}, err
+		return EditCoupon{}, errs.NewErrorInvalidData("invalid uuid: " + err.Error())
 	}
 
 	return EditCoupon{
@@ -106,10 +95,11 @@ func NewDeleteCouponRequest(req *coupons_gen.DeleteCouponRequest) DeleteCouponRe
 	return DeleteCouponRequest{DeleteCouponRequest: req}
 }
 
-func (req DeleteCouponRequest) Validate() error {
-	return nil // todo
-}
-
 func (req DeleteCouponRequest) ToUuid() (uuid.UUID, error) {
-	return uuid.Parse(req.Id)
+	uuidVal, err := uuid.Parse(req.Id)
+	if err != nil {
+		return uuid.UUID{}, errs.NewErrorInvalidData("invalid uuid: " + err.Error())
+	}
+
+	return uuidVal, nil
 }
