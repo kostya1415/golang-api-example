@@ -36,7 +36,7 @@ func main() {
 		logSrv.Fatal().Err(err).Msg("validator init")
 	}
 
-	db, err := connectDb(cnf)
+	db, err := connectDb(cnf, logSrv)
 	if err != nil {
 		logSrv.Fatal().Err(err).Msg("db init")
 	}
@@ -62,14 +62,15 @@ func main() {
 		}
 	}()
 
-	fmt.Println("                       ___       ")
-	fmt.Println("                     /API__\\<=  ")
-	fmt.Println("                     |.\\/. |    ")
-	fmt.Println("Ready to FIGHT!      \\ ~   /    ")
-	fmt.Println("                       | |       ")
-	fmt.Println("               DDo .__oDD  __.   ")
-	fmt.Println("                \\\\ / / \\\\ / /")
-	fmt.Println("                    \\ *    /    ")
+	fmt.Println("                       ___          ")
+	fmt.Println("                     /API__\\<=     ")
+	fmt.Println("                     |.\\/. |       ")
+	fmt.Println("Ready to FIGHT!      \\ ~   /       ")
+	fmt.Println("                      |  |          ")
+	fmt.Println("           DDDo ___._/oDDD\\_.___   ")
+	fmt.Println("            \\ \\ /  /     \\ \\/  /")
+	fmt.Println("             \\ \\  /   *   \\ \\ / ")
+	fmt.Println("                  |          |      ")
 
 	quit := make(chan os.Signal)
 	signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
@@ -80,14 +81,14 @@ func main() {
 	fmt.Println("Goodbye!")
 }
 
-func connectDb(cnf *config.Config) (*sql.DB, error) {
-	connect := mysql.Config{
-		User:   cnf.Database.Username,
-		Passwd: cnf.Database.Password,
-		Net:    "tcp",
-		Addr:   cnf.Database.Host + ":" + strconv.Itoa(cnf.Database.Port),
-		DBName: cnf.Database.Database,
-	}
+func connectDb(cnf *config.Config, logSrv *zerolog.Logger) (*sql.DB, error) {
+	connect := mysql.NewConfig()
+	connect.User = cnf.Database.Username
+	connect.Passwd = cnf.Database.Password
+	connect.Net = "tcp"
+	connect.Addr = cnf.Database.Host + ":" + strconv.Itoa(cnf.Database.Port)
+	connect.DBName = cnf.Database.Database
+	connect.Logger = logSrv
 
 	return sql.Open("mysql", connect.FormatDSN())
 }

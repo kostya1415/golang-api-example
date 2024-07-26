@@ -20,14 +20,14 @@ func NewCouponUserCase(r repository.Repository) CouponUserCase {
 
 func (uc *CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon) (dto.Coupon, error) {
 
-	couponDup, err := uc.r.GetByPromocode(ctx, couponReq.Promocode)
+	_, err := uc.r.GetByPromocode(ctx, couponReq.Promocode)
 
-	if err != nil {
-		return dto.Coupon{}, fmt.Errorf("uc coupon create conflict check: %w", err)
-	}
-
-	if couponDup.Uuid.String() != "" {
+	if err == nil {
 		return dto.Coupon{}, errs.NewErrorAlreadyExists("coupon with this promocode already exists")
+	} else {
+		if !errs.IsErrorNotFound(err) {
+			return dto.Coupon{}, fmt.Errorf("uc coupon create conflict check: %w", err)
+		}
 	}
 
 	uuidVal, err := uc.r.Create(ctx, couponReq)
@@ -48,14 +48,14 @@ func (uc *CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon
 func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) (dto.Coupon, error) {
 
 	if couponReq.Promocode != nil {
-		couponDup, err := uc.r.GetByPromocode(ctx, *couponReq.Promocode)
+		_, err := uc.r.GetByPromocode(ctx, *couponReq.Promocode)
 
-		if err != nil {
-			return dto.Coupon{}, fmt.Errorf("uc coupon update conflict check: %w", err)
-		}
-
-		if couponDup.Uuid.String() != "" && couponDup.Uuid.String() != couponReq.Uuid.String() {
+		if err == nil {
 			return dto.Coupon{}, errs.NewErrorAlreadyExists("coupon with this promocode already exists")
+		} else {
+			if !errs.IsErrorNotFound(err) {
+				return dto.Coupon{}, fmt.Errorf("uc coupon update conflict check: %w", err)
+			}
 		}
 	}
 
@@ -102,11 +102,10 @@ func (uc *CouponUserCase) GetByUuid(ctx context.Context, uuid uuid.UUID) (dto.Co
 	couponResp, err := uc.r.GetByUuid(ctx, uuid)
 
 	if err != nil {
+		if errs.IsErrorNotFound(err) {
+			return dto.Coupon{}, err
+		}
 		return dto.Coupon{}, fmt.Errorf("uc coupon get by id: %w", err)
-	}
-
-	if couponResp.Uuid.String() == "" {
-		return dto.Coupon{}, errs.NewErrorNotFound("coupon not found")
 	}
 
 	return couponResp, nil

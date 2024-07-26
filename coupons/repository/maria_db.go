@@ -5,6 +5,7 @@ import (
 	"coupons/coupons/dto"
 	"coupons/coupons/errs"
 	"database/sql"
+	"errors"
 	"fmt"
 	"github.com/Masterminds/squirrel"
 	"github.com/google/uuid"
@@ -27,6 +28,7 @@ func (repo *CouponMariaDb) Create(ctx context.Context, coupon dto.CreateCoupon) 
 		Insert(couponsTable).
 		Columns("uuid", "title", "description", "promocode").
 		Values(uuid.New().String(), coupon.Title, coupon.Description, coupon.Promocode).
+		Suffix("RETURNING uuid").
 		ToSql()
 
 	if err != nil {
@@ -132,7 +134,8 @@ func (repo *CouponMariaDb) GetList(ctx context.Context, params dto.GetCoupons) (
 	for rows.Next() {
 		var item dto.Coupon
 		var uuidStr string
-		if err := rows.Scan(&uuidStr, &item.Title, &item.Description, &item.Promocode); err != nil {
+		var descriptionSql sql.NullString
+		if err := rows.Scan(&uuidStr, &item.Title, &descriptionSql, &item.Promocode); err != nil {
 			repo.log.Error().Ctx(ctx).Err(err).Str("sql", sqlStr).Any("args", args).Msg("repository coupons list parse result")
 			return nil, errs.NewErrorBadQuery()
 		}
@@ -141,6 +144,8 @@ func (repo *CouponMariaDb) GetList(ctx context.Context, params dto.GetCoupons) (
 			repo.log.Error().Ctx(ctx).Err(err).Str("uuid", uuidStr).Msg("repository coupons list parse result uuid")
 			return nil, errs.NewErrorBadQuery()
 		}
+
+		item.Description = descriptionSql.String
 
 		list = append(list, item)
 	}
@@ -191,7 +196,11 @@ func (repo *CouponMariaDb) GetByUuid(ctx context.Context, uuidVal uuid.UUID) (dt
 
 	var item dto.Coupon
 	var uuidStr string
-	if err := row.Scan(&uuidStr, &item.Title, &item.Description, &item.Promocode); err != nil {
+	var descriptionSql sql.NullString
+	if err := row.Scan(&uuidStr, &item.Title, &descriptionSql, &item.Promocode); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return dto.Coupon{}, errs.NewErrorNotFound("coupon not found")
+		}
 		repo.log.Error().Ctx(ctx).Err(err).Str("sql", sqlStr).Any("args", args).Msg("repository get by id coupon parse result")
 		return dto.Coupon{}, errs.NewErrorBadQuery()
 	}
@@ -201,6 +210,8 @@ func (repo *CouponMariaDb) GetByUuid(ctx context.Context, uuidVal uuid.UUID) (dt
 		repo.log.Error().Ctx(ctx).Err(err).Str("uuid", uuidStr).Msg("repository get by id coupon parse result uuid")
 		return dto.Coupon{}, errs.NewErrorBadQuery()
 	}
+
+	item.Description = descriptionSql.String
 
 	return item, nil
 }
@@ -221,7 +232,11 @@ func (repo *CouponMariaDb) GetByPromocode(ctx context.Context, promocode string)
 
 	var item dto.Coupon
 	var uuidStr string
-	if err := row.Scan(&uuidStr, &item.Title, &item.Description, &item.Promocode); err != nil {
+	var descriptionSql sql.NullString
+	if err := row.Scan(&uuidStr, &item.Title, &descriptionSql, &item.Promocode); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return dto.Coupon{}, errs.NewErrorNotFound("coupon not found")
+		}
 		repo.log.Error().Ctx(ctx).Err(err).Str("sql", sqlStr).Any("args", args).Msg("repository get by promocode coupon parse result")
 		return dto.Coupon{}, errs.NewErrorBadQuery()
 	}
@@ -231,6 +246,8 @@ func (repo *CouponMariaDb) GetByPromocode(ctx context.Context, promocode string)
 		repo.log.Error().Ctx(ctx).Err(err).Str("uuid", uuidStr).Msg("repository get by promocode coupon parse result uuid")
 		return dto.Coupon{}, errs.NewErrorBadQuery()
 	}
+
+	item.Description = descriptionSql.String
 
 	return item, nil
 }
@@ -269,7 +286,7 @@ func (repo *CouponMariaDb) DeleteByUuid(ctx context.Context, uuidVal uuid.UUID) 
 
 func (repo *CouponMariaDb) setListFilter(builder squirrel.SelectBuilder, params dto.GetCoupons) squirrel.SelectBuilder {
 	if params.Title != "" {
-		builder.Where("title LIKE ?", fmt.Sprint("%", params.Title, "%"))
+		builder = builder.Where("title LIKE ?", fmt.Sprint("%", params.Title, "%"))
 	}
 
 	return builder

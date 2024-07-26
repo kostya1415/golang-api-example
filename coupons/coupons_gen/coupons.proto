@@ -35,8 +35,7 @@ message GetCouponRequest {
 message GetCouponsRequest {
   optional uint32 Page = 1;
   optional uint32 Limit = 2;
-  optional string Id = 3;
-  optional string Title = 4;
+  optional string Title = 3;
 }
 
 message CouponListPaginationResponse {

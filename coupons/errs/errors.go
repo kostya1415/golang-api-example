@@ -1,6 +1,7 @@
 package errs
 
 import (
+	"errors"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -27,6 +28,11 @@ type ErrorNotFound struct {
 
 func NewErrorNotFound(msg string) ErrorNotFound {
 	return ErrorNotFound{msg: msg}
+}
+
+func IsErrorNotFound(err error) bool {
+	var errorNotFound ErrorNotFound
+	return errors.As(err, &errorNotFound)
 }
 
 func (e ErrorNotFound) Error() string {
