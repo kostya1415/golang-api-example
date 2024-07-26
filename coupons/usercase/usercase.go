@@ -4,18 +4,18 @@ import (
 	"context"
 	"coupons/coupons/dto"
 	"coupons/coupons/errs"
-	"coupons/coupons/repo"
+	"coupons/coupons/repository"
 	"fmt"
 	"github.com/google/uuid"
 	"math"
 )
 
 type CouponUserCase struct {
-	r repo.Repository
+	r repository.Repository
 }
 
-func NewCouponUserCase(r repo.Repository) *CouponUserCase {
-	return &CouponUserCase{r}
+func NewCouponUserCase(r repository.Repository) CouponUserCase {
+	return CouponUserCase{r}
 }
 
 func (uc *CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon) (dto.Coupon, error) {

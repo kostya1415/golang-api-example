@@ -2,24 +2,74 @@ package main
 
 import (
 	"coupons/coupons/config"
-	"coupons/log"
+	"coupons/coupons/controller"
+	"coupons/coupons/coupons_gen"
+	"coupons/coupons/repository"
+	"coupons/coupons/usercase"
+	"coupons/internal/logger"
+	"coupons/internal/validator"
+	"database/sql"
 	"fmt"
+	"github.com/go-sql-driver/mysql"
+	"github.com/rs/zerolog"
+	"google.golang.org/grpc"
+	"net"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 )
 
 func main() {
 	fmt.Println("Welcome to Coupons API!")
+	fmt.Println("Initialization...")
 
-	logger := log.NewLogger()
-	_, err := config.NewConfig()
+	logSrv := logger.NewLogger()
 
+	cnf, err := config.NewConfig()
 	if err != nil {
-		logger.Error().Err(err).Msg("")
+		logSrv.Fatal().Err(err).Msg("config init")
 	}
 
-	// todo
+	validate, err := validator.NewValidator()
+	if err != nil {
+		logSrv.Fatal().Err(err).Msg("validator init")
+	}
+
+	db, err := connectDb(cnf)
+	if err != nil {
+		logSrv.Fatal().Err(err).Msg("db init")
+	}
+
+	defer func(db *sql.DB) {
+		if err := db.Close(); err != nil {
+			logSrv.Fatal().Err(err).Msg("db close")
+		}
+	}(db)
+
+	s := grpc.NewServer()
+
+	coupons_gen.RegisterGrpcCouponsServiceServer(s, getCouponController(db, validate, logSrv))
+
+	listener, err := net.Listen("tcp", ":"+strconv.Itoa(cnf.Grpc.Port))
+	if err != nil {
+		logSrv.Fatal().Err(err).Msg("listener init")
+	}
+
+	go func() {
+		if err = s.Serve(listener); err != nil {
+			logSrv.Fatal().Err(err).Msg("grpc server run")
+		}
+	}()
+
+	fmt.Println("                       ___       ")
+	fmt.Println("                     /API__\\<=  ")
+	fmt.Println("                     |.\\/. |    ")
+	fmt.Println("Ready to FIGHT!      \\ ~   /    ")
+	fmt.Println("                       | |       ")
+	fmt.Println("               DDo .__oDD  __.   ")
+	fmt.Println("                \\\\ / / \\\\ / /")
+	fmt.Println("                    \\ *    /    ")
 
 	quit := make(chan os.Signal)
 	signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
@@ -27,6 +77,24 @@ func main() {
 
 	fmt.Println()
 	fmt.Println("Coupons API shutting down")
-
 	fmt.Println("Goodbye!")
+}
+
+func connectDb(cnf *config.Config) (*sql.DB, error) {
+	connect := mysql.Config{
+		User:   cnf.Database.Username,
+		Passwd: cnf.Database.Password,
+		Net:    "tcp",
+		Addr:   cnf.Database.Host + ":" + strconv.Itoa(cnf.Database.Port),
+		DBName: cnf.Database.Database,
+	}
+
+	return sql.Open("mysql", connect.FormatDSN())
+}
+
+func getCouponController(db *sql.DB, validate *validator.Validator, logSrv *zerolog.Logger) *controller.CouponController {
+	repo := repository.NewCouponMariaDb(db, logSrv)
+	uc := usercase.NewCouponUserCase(repo)
+	c := controller.NewCouponController(uc, validate)
+	return &c
 }

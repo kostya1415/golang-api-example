@@ -13,11 +13,12 @@ const (
 )
 
 type CouponController struct {
+	coupons_gen.UnimplementedGrpcCouponsServiceServer
 	validator *validator.Validator
 	uc        usercase.CouponUserCase
 }
 
-func NewCouponController(validator *validator.Validator, uc usercase.CouponUserCase) CouponController {
+func NewCouponController(uc usercase.CouponUserCase, validator *validator.Validator) CouponController {
 	return CouponController{validator: validator, uc: uc}
 }
 

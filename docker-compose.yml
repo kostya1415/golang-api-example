@@ -12,7 +12,7 @@ services:
     volumes:
       - ./:/app
     ports:
-      - "8000:${APP_PORT_GRPC}"
+      - "8000:${GRPC_PORT}"
     networks:
       - go_network
   db:

@@ -6,7 +6,12 @@ import (
 )
 
 type Config struct {
+	Grpc     Grpc
 	Database Database
+}
+
+type Grpc struct {
+	Port int `envconfig:"GRPC_PORT"`
 }
 
 type Database struct {
