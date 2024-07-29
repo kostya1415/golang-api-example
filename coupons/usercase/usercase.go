@@ -48,10 +48,12 @@ func (uc *CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon
 func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) (dto.Coupon, error) {
 
 	if couponReq.Promocode != nil {
-		_, err := uc.r.GetByPromocode(ctx, *couponReq.Promocode)
+		couponDup, err := uc.r.GetByPromocode(ctx, *couponReq.Promocode)
 
 		if err == nil {
-			return dto.Coupon{}, errs.NewErrorAlreadyExists("coupon with this promocode already exists")
+			if couponReq.Uuid.String() != couponDup.Uuid.String() {
+				return dto.Coupon{}, errs.NewErrorAlreadyExists("coupon with this promocode already exists")
+			}
 		} else {
 			if !errs.IsErrorNotFound(err) {
 				return dto.Coupon{}, fmt.Errorf("uc coupon update conflict check: %w", err)
@@ -66,6 +68,9 @@ func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) 
 	couponResp, err := uc.r.GetByUuid(ctx, couponReq.Uuid)
 
 	if err != nil {
+		if errs.IsErrorNotFound(err) {
+			return dto.Coupon{}, err
+		}
 		return dto.Coupon{}, fmt.Errorf("uc coupon update existence check: %w", err)
 	}
 
@@ -113,6 +118,9 @@ func (uc *CouponUserCase) GetByUuid(ctx context.Context, uuid uuid.UUID) (dto.Co
 
 func (uc *CouponUserCase) Delete(ctx context.Context, uuid uuid.UUID) error {
 	if err := uc.r.DeleteByUuid(ctx, uuid); err != nil {
+		if errs.IsErrorNotFound(err) {
+			return err
+		}
 		return fmt.Errorf("uc coupon delete: %w", err)
 	}
 

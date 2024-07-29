@@ -29,14 +29,30 @@ func (e EditCoupon) Validate(v *validator.Validator) error {
 		return errs.NewErrorInvalidData("at least one updated field must be filled in")
 	}
 
+	var (
+		title       string
+		description string
+		promocode   string
+	)
+
+	if e.Title != nil {
+		title = *e.Title
+	}
+	if e.Description != nil {
+		description = *e.Description
+	}
+	if e.Promocode != nil {
+		promocode = *e.Promocode
+	}
+
 	return v.ValidateStruct(struct {
 		Title       string `validate:"max=255"`
 		Description string `validate:"max=65535"`
 		Promocode   string `validate:"max=255"`
 	}{
-		Title:       *e.Title,
-		Description: *e.Description,
-		Promocode:   *e.Promocode,
+		Title:       title,
+		Description: description,
+		Promocode:   promocode,
 	})
 }
 

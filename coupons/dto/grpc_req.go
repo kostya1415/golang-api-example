@@ -74,7 +74,7 @@ func NewEditCouponRequest(req *coupons_gen.EditCouponRequest) EditCouponRequest 
 }
 
 func (req EditCouponRequest) ToEntity() (EditCoupon, error) {
-	uuidVal, err := uuid.Parse(req.Uuid)
+	uuidVal, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return EditCoupon{}, errs.NewErrorInvalidData("invalid uuid: " + err.Error())
 	}

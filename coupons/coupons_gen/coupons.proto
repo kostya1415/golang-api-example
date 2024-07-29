@@ -47,7 +47,7 @@ message CouponListPaginationResponse {
 }
 
 message EditCouponRequest {
-  string Uuid = 1;
+  string Id = 1;
   optional string Title = 2;
   optional string Description = 3;
   optional string Promocode = 4;
