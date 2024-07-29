@@ -13,6 +13,7 @@ import (
 	"github.com/go-sql-driver/mysql"
 	"github.com/rs/zerolog"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 	"net"
 	"os"
 	"os/signal"
@@ -50,6 +51,7 @@ func main() {
 	s := grpc.NewServer()
 
 	coupons_gen.RegisterGrpcCouponsServiceServer(s, getCouponController(db, validate, logSrv))
+	reflection.Register(s)
 
 	listener, err := net.Listen("tcp", ":"+strconv.Itoa(cnf.Grpc.Port))
 	if err != nil {

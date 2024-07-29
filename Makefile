@@ -2,6 +2,12 @@ include .env
 
 step ?=
 
+up:
+	docker-compose up -d && docker-compose exec app bash
+
+run:
+	go run cmd/main.go
+
 proto-gen:
 	protoc --proto_path=coupons/coupons_gen --go_out=coupons/coupons_gen --go_opt=paths=source_relative --go-grpc_out=coupons/coupons_gen --go-grpc_opt=paths=source_relative coupons.proto
 

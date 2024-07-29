@@ -7,9 +7,9 @@ This project was created to study Golang
 ### Installation
 1. Go to the root directory /coupons
 2. Run the command `cp .env.example .env`
-3. Run the command `docker-compose up -d`
-4. Run the command `docker-compose exec app bash`
-5. Run the command `make migrate`
+3. Run the command `make up`
+4. Run the command `make migrate`
+5. Run the command `make run`
 
 ### Tooltips in the console
 
