@@ -10,7 +10,10 @@ import (
 	"coupons/internal/validator"
 	"database/sql"
 	"database/sql/driver"
+	"errors"
+	"fmt"
 	"github.com/google/uuid"
+	"github.com/rs/zerolog"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/test/bufconn"
@@ -30,6 +33,14 @@ func (a AnyUuid) Match(v driver.Value) bool {
 	return err == nil
 }
 
+func compareErrors(e error, exp error) error {
+	if e.Error() != exp.Error() {
+		return errors.New(fmt.Sprintf("Err (incompatible messages) -> \nWant: %q\nGot: %q\n", exp, e))
+	}
+
+	return nil
+}
+
 func server(db *sql.DB) coupons_gen.GrpcCouponsServiceClient {
 	validate, err := validator.NewValidator()
 	if err != nil {
@@ -38,6 +49,7 @@ func server(db *sql.DB) coupons_gen.GrpcCouponsServiceClient {
 
 	s := grpc.NewServer()
 
+	zerolog.SetGlobalLevel(zerolog.Disabled)
 	repo := repository.NewCouponMariaDb(db, logger.NewLogger())
 	uc := usercase.NewCouponUserCase(repo)
 	c := controller.NewCouponController(uc, validate)

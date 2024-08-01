@@ -13,8 +13,11 @@ This project was created to study Golang
 
 ### Tooltips in the console
 
+- Run containers `make up`
+- Run application `make run`
 - Generate proto package file `make proto-gen`
+- Run tests `make test`
 - Generate migration file `make migration name={migration name}`
 - Migrate file `make migrate step=1` ("step" is an optional)
-- Rollback migration `make migrate-down step=1` ("step" is an optional)
 - Install latest migration version `make migration-version v={version}`
+- Rollback migration `make migrate-down step=1` ("step" is an optional)

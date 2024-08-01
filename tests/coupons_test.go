@@ -3,7 +3,9 @@ package tests
 import (
 	"context"
 	"coupons/coupons/coupons_gen"
+	"coupons/coupons/errs"
 	"coupons/internal/helper"
+	"errors"
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/google/uuid"
 	"log"
@@ -91,6 +93,53 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 				},
 			},
 		},
+		"failed_without_title": {
+			request: &coupons_gen.CreateCouponRequest{
+				Title:       "",
+				Description: nil,
+				Promocode:   "LETO2024",
+			},
+			expected: expectation{
+				response: nil,
+				err:      errs.NewErrorInvalidData("rpc error: code = InvalidArgument desc = Title is a required field"),
+				sql:      func() {},
+			},
+		},
+		"failed_duplicate_promocode": {
+			request: &coupons_gen.CreateCouponRequest{
+				Title:       "-30% на крем от загара",
+				Description: nil,
+				Promocode:   "LETO2024",
+			},
+			expected: expectation{
+				response: nil,
+				err:      errs.NewErrorAlreadyExists("rpc error: code = AlreadyExists desc = coupon with this promocode already exists"),
+				sql: func() {
+					uuidStr := uuid.New().String()
+					mock.
+						ExpectQuery("SELECT uuid, title, description, promocode FROM coupons WHERE promocode = ?").
+						WithArgs("LETO2024").
+						WillReturnRows(sqlmock.NewRows([]string{"uuid", "title", "description", "promocode"}).AddRow(uuidStr, "Тест-заголовок", "Тест-описание", "LETO2024"))
+				},
+			},
+		},
+		"failed_database_error": {
+			request: &coupons_gen.CreateCouponRequest{
+				Title:       "-30% на крем от загара",
+				Description: nil,
+				Promocode:   "LETO2024",
+			},
+			expected: expectation{
+				response: nil,
+				err:      errors.New("rpc error: code = Internal desc = uc coupon create conflict check: error executing request"),
+				sql: func() {
+					mock.
+						ExpectQuery("SELECT uuid, title, description, promocode FROM coupons WHERE promocode = ?").
+						WithArgs("LETO2024").
+						WillReturnError(errors.New("connect error"))
+				},
+			},
+		},
 	}
 
 	for scenario, tt := range tests {
@@ -100,8 +149,8 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 			if err != nil {
 				if tt.expected.err == nil {
 					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if tt.expected.err.Error() != err.Error() {
-					t.Errorf("Err -> \nWant: %q\nGot: %q\n", tt.expected.err, err)
+				} else if err = compareErrors(err, tt.expected.err); err != nil {
+					t.Error(err.Error())
 				}
 			} else {
 				if _, err := uuid.Parse(out.Id); err != nil ||
