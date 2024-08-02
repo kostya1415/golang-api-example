@@ -5,7 +5,6 @@ import (
 	"coupons/coupons/dto"
 	"coupons/coupons/errs"
 	"coupons/coupons/repository"
-	"fmt"
 	"github.com/google/uuid"
 	"math"
 )
@@ -26,20 +25,20 @@ func (uc *CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon
 		return dto.Coupon{}, errs.NewErrorAlreadyExists("coupon with this promocode already exists")
 	} else {
 		if !errs.IsErrorNotFound(err) {
-			return dto.Coupon{}, fmt.Errorf("uc coupon create conflict check: %w", err)
+			return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon create conflict check")
 		}
 	}
 
 	uuidVal, err := uc.r.Create(ctx, couponReq)
 
 	if err != nil {
-		return dto.Coupon{}, fmt.Errorf("uc coupon create: %w", err)
+		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon create")
 	}
 
 	couponResp, err := uc.r.GetByUuid(ctx, uuidVal)
 
 	if err != nil {
-		return dto.Coupon{}, fmt.Errorf("uc coupon create existence check: %w", err)
+		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon create existence check")
 	}
 
 	return couponResp, nil
@@ -56,13 +55,13 @@ func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) 
 			}
 		} else {
 			if !errs.IsErrorNotFound(err) {
-				return dto.Coupon{}, fmt.Errorf("uc coupon update conflict check: %w", err)
+				return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon update conflict check")
 			}
 		}
 	}
 
 	if err := uc.r.Update(ctx, couponReq); err != nil {
-		return dto.Coupon{}, fmt.Errorf("uc coupon update: %w", err)
+		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon update")
 	}
 
 	couponResp, err := uc.r.GetByUuid(ctx, couponReq.Uuid)
@@ -71,7 +70,7 @@ func (uc *CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) 
 		if errs.IsErrorNotFound(err) {
 			return dto.Coupon{}, err
 		}
-		return dto.Coupon{}, fmt.Errorf("uc coupon update existence check: %w", err)
+		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon update existence check")
 	}
 
 	return couponResp, nil
@@ -82,13 +81,13 @@ func (uc *CouponUserCase) GetList(ctx context.Context, params dto.GetCoupons) (d
 	couponsResp, err := uc.r.GetList(ctx, params)
 
 	if err != nil {
-		return dto.CouponListPagination{}, fmt.Errorf("uc coupon list: %w", err)
+		return dto.CouponListPagination{}, errs.NewErrorBadQuery("uc coupon list")
 	}
 
 	totalResp, err := uc.r.GetListTotal(ctx, params)
 
 	if err != nil {
-		return dto.CouponListPagination{}, fmt.Errorf("uc coupon list count: %w", err)
+		return dto.CouponListPagination{}, errs.NewErrorBadQuery("uc coupon list count")
 	}
 
 	pgn := dto.CouponListPagination{
@@ -110,7 +109,7 @@ func (uc *CouponUserCase) GetByUuid(ctx context.Context, uuid uuid.UUID) (dto.Co
 		if errs.IsErrorNotFound(err) {
 			return dto.Coupon{}, err
 		}
-		return dto.Coupon{}, fmt.Errorf("uc coupon get by id: %w", err)
+		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon get by id")
 	}
 
 	return couponResp, nil
@@ -121,7 +120,7 @@ func (uc *CouponUserCase) Delete(ctx context.Context, uuid uuid.UUID) error {
 		if errs.IsErrorNotFound(err) {
 			return err
 		}
-		return fmt.Errorf("uc coupon delete: %w", err)
+		return errs.NewErrorBadQuery("uc coupon delete")
 	}
 
 	return nil

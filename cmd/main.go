@@ -25,7 +25,7 @@ func main() {
 	fmt.Println("Welcome to Coupons API!")
 	fmt.Println("Initialization...")
 
-	logSrv := logger.NewLogger()
+	logSrv := logger.NewLogger(zerolog.DebugLevel)
 
 	cnf, err := config.NewConfig()
 	if err != nil {

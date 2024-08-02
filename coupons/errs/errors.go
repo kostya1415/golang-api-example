@@ -2,6 +2,7 @@ package errs
 
 import (
 	"errors"
+	"github.com/rs/zerolog"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -47,8 +48,8 @@ type ErrorBadQuery struct {
 	msg string
 }
 
-func NewErrorBadQuery() ErrorBadQuery {
-	return ErrorBadQuery{msg: "error executing request"}
+func NewErrorBadQuery(msg string) ErrorBadQuery {
+	return ErrorBadQuery{msg: msg}
 }
 
 func (e ErrorBadQuery) Error() string {
@@ -57,6 +58,11 @@ func (e ErrorBadQuery) Error() string {
 
 func (e ErrorBadQuery) GRPCStatus() *status.Status {
 	return status.New(codes.Internal, e.Error())
+}
+
+func (e ErrorBadQuery) WithLog(event *zerolog.Event) ErrorBadQuery {
+	event.Msg(e.msg)
+	return e
 }
 
 type ErrorInvalidData struct {

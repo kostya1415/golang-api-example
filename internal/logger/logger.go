@@ -6,9 +6,9 @@ import (
 	"time"
 )
 
-func NewLogger() *zerolog.Logger {
+func NewLogger(level zerolog.Level) *zerolog.Logger {
 	writer := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
-	logger := zerolog.New(writer).With().Timestamp().Logger()
+	logger := zerolog.New(writer).With().Timestamp().Logger().Level(level)
 
 	return &logger
 }

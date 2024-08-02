@@ -1,16 +1,60 @@
-package tests
+package controller
 
 import (
 	"context"
 	"coupons/coupons/coupons_gen"
 	"coupons/coupons/errs"
+	"coupons/coupons/repository"
+	"coupons/coupons/usercase"
 	"coupons/internal/helper"
+	"coupons/internal/logger"
+	"coupons/internal/validator"
+	"database/sql"
 	"errors"
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/google/uuid"
+	"github.com/rs/zerolog"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/resolver"
+	"google.golang.org/grpc/test/bufconn"
 	"log"
+	"net"
 	"testing"
 )
+
+func server(db *sql.DB) coupons_gen.GrpcCouponsServiceClient {
+	validate, err := validator.NewValidator()
+	if err != nil {
+		log.Fatalf("test validator init: %e", err)
+	}
+
+	s := grpc.NewServer()
+
+	repo := repository.NewCouponMariaDb(db, logger.NewLogger(zerolog.Disabled))
+	uc := usercase.NewCouponUserCase(repo)
+	c := NewCouponController(uc, validate)
+
+	coupons_gen.RegisterGrpcCouponsServiceServer(s, &c)
+
+	listener := bufconn.Listen(1024 * 1024)
+
+	go func() {
+		if err := s.Serve(listener); err != nil {
+			log.Fatalf("test grpc server run: %e", err)
+		}
+	}()
+
+	resolver.SetDefaultScheme("passthrough")
+
+	conn, err := grpc.NewClient("bufnet", grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
+		return listener.Dial()
+	}), grpc.WithInsecure())
+	if err != nil {
+		log.Fatalf("test dial: %e", err)
+	}
+
+	return coupons_gen.NewGrpcCouponsServiceClient(conn)
+}
 
 func TestCouponsService_CreateCoupon(t *testing.T) {
 	db, mock, err := sqlmock.New()
@@ -52,7 +96,7 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 						WillReturnRows(sqlmock.NewRows([]string{"uuid", "title", "description", "promocode"}))
 					mock.
 						ExpectQuery(`INSERT INTO coupons \(uuid,title,description,promocode\) VALUES \(\?,\?,\?,\?\) RETURNING uuid`).
-						WithArgs(AnyUuid{}, "-25% на первый и повторные онлайн-заказы", "Небольшое описание", "RADUGA1234").
+						WithArgs(helper.AnyUuid{}, "-25% на первый и повторные онлайн-заказы", "Небольшое описание", "RADUGA1234").
 						WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow(uuidStr))
 					mock.
 						ExpectQuery("SELECT uuid, title, description, promocode FROM coupons WHERE uuid = ?").
@@ -83,7 +127,7 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 						WillReturnRows(sqlmock.NewRows([]string{"uuid", "title", "description", "promocode"}))
 					mock.
 						ExpectQuery(`INSERT INTO coupons \(uuid,title,description,promocode\) VALUES \(\?,\?,\?,\?\) RETURNING uuid`).
-						WithArgs(AnyUuid{}, "-30% на крем от загара", "", "LETO2024").
+						WithArgs(helper.AnyUuid{}, "-30% на крем от загара", "", "LETO2024").
 						WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow(uuidStr))
 					mock.
 						ExpectQuery("SELECT uuid, title, description, promocode FROM coupons WHERE uuid = ?").
@@ -131,7 +175,7 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 			},
 			expected: expectation{
 				response: nil,
-				err:      errors.New("rpc error: code = Internal desc = uc coupon create conflict check: error executing request"),
+				err:      errors.New("rpc error: code = Internal desc = uc coupon create conflict check"),
 				sql: func() {
 					mock.
 						ExpectQuery("SELECT uuid, title, description, promocode FROM coupons WHERE promocode = ?").
@@ -149,7 +193,7 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 			if err != nil {
 				if tt.expected.err == nil {
 					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = compareErrors(err, tt.expected.err); err != nil {
+				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
 			} else {
