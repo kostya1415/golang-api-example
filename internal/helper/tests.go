@@ -21,7 +21,7 @@ func (a AnyUuid) Match(v driver.Value) bool {
 
 func TestCompErrs(e error, exp error) error {
 	if e.Error() != exp.Error() {
-		return errors.New(fmt.Sprintf("Err (incompatible messages) -> \nWant: %q\nGot: %q\n", exp, e))
+		return errors.New(fmt.Sprintf("Err -> \nWant: %q\nGot: %q\n", exp, e))
 	}
 
 	return nil

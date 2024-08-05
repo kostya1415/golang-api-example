@@ -57,7 +57,7 @@ func (e EditCoupon) Validate(v *validator.Validator) error {
 }
 
 type GetCoupons struct {
-	Page  uint32
+	Page  uint64
 	Limit uint32
 	Title string `validate:"max=255"`
 }

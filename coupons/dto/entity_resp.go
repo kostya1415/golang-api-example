@@ -22,10 +22,10 @@ func (e Coupon) ToGrpc() (*coupons_gen.CouponResponse, error) {
 }
 
 type CouponListPagination struct {
-	Page  uint32
+	Page  uint64
 	Limit uint32
-	Pages uint32
-	Total uint32
+	Pages uint64
+	Total uint64
 	List  []Coupon
 }
 
