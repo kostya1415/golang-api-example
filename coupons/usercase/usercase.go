@@ -93,7 +93,7 @@ func (uc *CouponUserCase) GetList(ctx context.Context, params dto.GetCoupons) (d
 	pgn := dto.CouponListPagination{
 		Page:  params.Page,
 		Limit: params.Limit,
-		Pages: uint32(math.Ceil(float64(totalResp) / float64(params.Limit))),
+		Pages: uint64(math.Ceil(float64(totalResp) / float64(params.Limit))),
 		Total: totalResp,
 		List:  couponsResp,
 	}
