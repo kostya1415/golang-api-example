@@ -5,7 +5,7 @@ import (
 	"coupons/coupons/controller"
 	"coupons/coupons/coupons_gen"
 	"coupons/coupons/repository"
-	"coupons/coupons/usercase"
+	"coupons/coupons/usecase"
 	"coupons/internal/logger"
 	"coupons/internal/validator"
 	"database/sql"
@@ -97,7 +97,7 @@ func connectDb(cnf *config.Config, logSrv *zerolog.Logger) (*sql.DB, error) {
 
 func getCouponController(db *sql.DB, validate *validator.Validator, logSrv *zerolog.Logger) *controller.CouponController {
 	repo := repository.NewCouponMariaDb(db, logSrv)
-	uc := usercase.NewCouponUserCase(repo)
+	uc := usecase.NewCouponUseCase(repo)
 	c := controller.NewCouponController(uc, validate)
 	return &c
 }

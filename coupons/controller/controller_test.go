@@ -5,7 +5,7 @@ import (
 	"coupons/coupons/coupons_gen"
 	"coupons/coupons/errs"
 	"coupons/coupons/repository"
-	"coupons/coupons/usercase"
+	"coupons/coupons/usecase"
 	"coupons/internal/helper"
 	"coupons/internal/logger"
 	"coupons/internal/validator"
@@ -31,7 +31,7 @@ func server(db *sql.DB) coupons_gen.GrpcCouponsServiceClient {
 	s := grpc.NewServer()
 
 	repo := repository.NewCouponMariaDb(db, logger.NewLogger(zerolog.Disabled))
-	uc := usercase.NewCouponUserCase(repo)
+	uc := usecase.NewCouponUseCase(repo)
 	c := NewCouponController(uc, validate)
 
 	coupons_gen.RegisterGrpcCouponsServiceServer(s, &c)

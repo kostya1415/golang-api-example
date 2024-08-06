@@ -4,7 +4,7 @@ import (
 	"context"
 	"coupons/coupons/coupons_gen"
 	"coupons/coupons/dto"
-	"coupons/coupons/usercase"
+	"coupons/coupons/usecase"
 	"coupons/internal/validator"
 )
 
@@ -15,10 +15,10 @@ const (
 type CouponController struct {
 	coupons_gen.UnimplementedGrpcCouponsServiceServer
 	validator *validator.Validator
-	uc        usercase.CouponUserCaseInterface
+	uc        usecase.CouponUseCaseInterface
 }
 
-func NewCouponController(uc usercase.CouponUserCaseInterface, validator *validator.Validator) CouponController {
+func NewCouponController(uc usecase.CouponUseCaseInterface, validator *validator.Validator) CouponController {
 	return CouponController{validator: validator, uc: uc}
 }
 

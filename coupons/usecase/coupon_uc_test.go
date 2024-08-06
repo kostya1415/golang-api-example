@@ -1,4 +1,4 @@
-package usercase
+package usecase
 
 import (
 	"context"
@@ -12,18 +12,18 @@ import (
 	"testing"
 )
 
-func userCase(t *testing.T) (CouponUserCaseInterface, *repository.MockRepoInterface) {
+func useCase(t *testing.T) (CouponUseCaseInterface, *repository.MockRepoInterface) {
 	ctrl := gomock.NewController(t)
 	t.Cleanup(func() {
 		ctrl.Finish()
 	})
 
 	repo := repository.NewMockRepoInterface(ctrl)
-	return NewCouponUserCase(repo), repo
+	return NewCouponUseCase(repo), repo
 }
 
-func TestCouponUserCase_Create(t *testing.T) {
-	uc, repo := userCase(t)
+func TestCouponUseCase_Create(t *testing.T) {
+	uc, repo := useCase(t)
 	ctx := context.Background()
 
 	type expectation struct {
@@ -208,8 +208,8 @@ func TestCouponUserCase_Create(t *testing.T) {
 	}
 }
 
-func TestCouponUserCase_Update(t *testing.T) {
-	uc, repo := userCase(t)
+func TestCouponUseCase_Update(t *testing.T) {
+	uc, repo := useCase(t)
 	ctx := context.Background()
 
 	type expectation struct {
@@ -506,8 +506,8 @@ func TestCouponUserCase_Update(t *testing.T) {
 	}
 }
 
-func TestCouponUserCase_GetList(t *testing.T) {
-	uc, repo := userCase(t)
+func TestCouponUseCase_GetList(t *testing.T) {
+	uc, repo := useCase(t)
 	ctx := context.Background()
 
 	type expectation struct {
@@ -780,8 +780,8 @@ func TestCouponUserCase_GetList(t *testing.T) {
 	}
 }
 
-func TestCouponUserCase_GetByUuid(t *testing.T) {
-	uc, repo := userCase(t)
+func TestCouponUseCase_GetByUuid(t *testing.T) {
+	uc, repo := useCase(t)
 	ctx := context.Background()
 
 	type expectation struct {
@@ -879,8 +879,8 @@ func TestCouponUserCase_GetByUuid(t *testing.T) {
 	}
 }
 
-func TestCouponUserCase_Delete(t *testing.T) {
-	uc, repo := userCase(t)
+func TestCouponUseCase_Delete(t *testing.T) {
+	uc, repo := useCase(t)
 	ctx := context.Background()
 
 	type expectation struct {

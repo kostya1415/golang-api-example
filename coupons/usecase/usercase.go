@@ -1,4 +1,4 @@
-package usercase
+package usecase
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type CouponUserCaseInterface interface {
+type CouponUseCaseInterface interface {
 	Create(ctx context.Context, couponReq dto.CreateCoupon) (dto.Coupon, error)
 	Update(ctx context.Context, couponReq dto.EditCoupon) (dto.Coupon, error)
 	GetList(ctx context.Context, params dto.GetCoupons) (dto.CouponListPagination, error)

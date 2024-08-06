@@ -1,4 +1,4 @@
-package usercase
+package usecase
 
 import (
 	"context"
@@ -9,15 +9,15 @@ import (
 	"math"
 )
 
-type CouponUserCase struct {
+type CouponUseCase struct {
 	r repository.RepoInterface
 }
 
-func NewCouponUserCase(r repository.RepoInterface) CouponUserCase {
-	return CouponUserCase{r}
+func NewCouponUseCase(r repository.RepoInterface) CouponUseCase {
+	return CouponUseCase{r}
 }
 
-func (uc CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon) (dto.Coupon, error) {
+func (uc CouponUseCase) Create(ctx context.Context, couponReq dto.CreateCoupon) (dto.Coupon, error) {
 
 	_, err := uc.r.GetByPromocode(ctx, couponReq.Promocode)
 
@@ -44,7 +44,7 @@ func (uc CouponUserCase) Create(ctx context.Context, couponReq dto.CreateCoupon)
 	return couponResp, nil
 }
 
-func (uc CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) (dto.Coupon, error) {
+func (uc CouponUseCase) Update(ctx context.Context, couponReq dto.EditCoupon) (dto.Coupon, error) {
 
 	if couponReq.Uuid == uuid.Nil {
 		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon update empty uuid")
@@ -83,7 +83,7 @@ func (uc CouponUserCase) Update(ctx context.Context, couponReq dto.EditCoupon) (
 	return couponResp, nil
 }
 
-func (uc CouponUserCase) GetList(ctx context.Context, params dto.GetCoupons) (dto.CouponListPagination, error) {
+func (uc CouponUseCase) GetList(ctx context.Context, params dto.GetCoupons) (dto.CouponListPagination, error) {
 
 	if params.Page == 0 || params.Limit == 0 {
 		return dto.CouponListPagination{}, errs.NewErrorBadQuery("uc coupon list empty pagination")
@@ -112,7 +112,7 @@ func (uc CouponUserCase) GetList(ctx context.Context, params dto.GetCoupons) (dt
 	return pgn, nil
 }
 
-func (uc CouponUserCase) GetByUuid(ctx context.Context, uuidVal uuid.UUID) (dto.Coupon, error) {
+func (uc CouponUseCase) GetByUuid(ctx context.Context, uuidVal uuid.UUID) (dto.Coupon, error) {
 
 	if uuidVal == uuid.Nil {
 		return dto.Coupon{}, errs.NewErrorBadQuery("uc coupon get by id empty uuid")
@@ -130,7 +130,7 @@ func (uc CouponUserCase) GetByUuid(ctx context.Context, uuidVal uuid.UUID) (dto.
 	return couponResp, nil
 }
 
-func (uc CouponUserCase) Delete(ctx context.Context, uuidVal uuid.UUID) error {
+func (uc CouponUseCase) Delete(ctx context.Context, uuidVal uuid.UUID) error {
 
 	if uuidVal == uuid.Nil {
 		return errs.NewErrorBadQuery("uc coupon delete empty uuid")
