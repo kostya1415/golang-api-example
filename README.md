@@ -8,13 +8,15 @@ This project was created to study Golang
 1. Go to the root directory /coupons
 2. Run the command `cp .env.example .env`
 3. Run the command `make up`
-4. Run the command `make migrate`
-5. Run the command `make run`
+4. Run the command `make proto-gen`
+5. Run the command `make migrate`
+6. Run the command `make run`
 
 ### Tooltips in the console
 
 - Run containers `make up`
 - Run application `make run`
+- Run containers `make stop`
 - Generate proto package file `make proto-gen`
 - Run tests `make test`
 - Generate migration file `make migration name={migration name}`

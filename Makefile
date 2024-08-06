@@ -5,6 +5,9 @@ step ?=
 up:
 	docker-compose up -d && docker-compose exec app bash
 
+stop:
+	exit && docker-compose stop
+
 run:
 	go run cmd/main.go
 
