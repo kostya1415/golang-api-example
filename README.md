@@ -16,7 +16,7 @@ This project was created to study Golang
 
 - Run containers `make up`
 - Run application `make run`
-- Run containers `make stop`
+- Stop containers `make stop`
 - Generate proto package file `make proto-gen`
 - Run tests `make test`
 - Generate migration file `make migration name={migration name}`
