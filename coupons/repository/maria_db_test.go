@@ -108,8 +108,14 @@ func TestCouponRepo_Create(t *testing.T) {
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }
 
@@ -228,8 +234,14 @@ func TestCouponRepo_Update(t *testing.T) {
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }
 
@@ -366,6 +378,8 @@ func TestCouponRepo_GetList(t *testing.T) {
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			} else if len(res) != len(tt.expected.response) {
 				t.Errorf("Out length -> \nWant: %d\nGot : %d", len(tt.expected.response), len(res))
 			} else {
@@ -380,6 +394,10 @@ func TestCouponRepo_GetList(t *testing.T) {
 				}
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }
 
@@ -446,17 +464,22 @@ func TestCouponRepo_GetListTotal(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
-			res, err := repo.GetListTotal(ctx, tt.request)
-			if err != nil {
+			if res, err := repo.GetListTotal(ctx, tt.request); err != nil {
 				if tt.expected.err == nil {
 					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			} else if res != tt.expected.response {
 				t.Errorf("Out length -> \nWant: %d\nGot : %d", tt.expected.response, res)
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }
 
@@ -564,6 +587,8 @@ func TestCouponRepo_GetByUuid(t *testing.T) {
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			} else if coupon.Uuid == uuid.Nil ||
 				tt.expected.response.Title != coupon.Title ||
 				tt.expected.response.Description != coupon.Description ||
@@ -571,6 +596,10 @@ func TestCouponRepo_GetByUuid(t *testing.T) {
 				t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, coupon)
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }
 
@@ -678,6 +707,8 @@ func TestCouponRepo_GetByPromocode(t *testing.T) {
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			} else if coupon.Uuid == uuid.Nil ||
 				tt.expected.response.Title != coupon.Title ||
 				tt.expected.response.Description != coupon.Description ||
@@ -685,6 +716,10 @@ func TestCouponRepo_GetByPromocode(t *testing.T) {
 				t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, coupon)
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }
 
@@ -762,5 +797,9 @@ func TestCouponRepo_DeleteByUuid(t *testing.T) {
 				}
 			}
 		})
+	}
+
+	if err = mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Err -> \nThere were unfulfilled expectations: %s", err)
 	}
 }

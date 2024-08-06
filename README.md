@@ -21,3 +21,4 @@ This project was created to study Golang
 - Migrate file `make migrate step=1` ("step" is an optional)
 - Install latest migration version `make migration-version v={version}`
 - Rollback migration `make migrate-down step=1` ("step" is an optional)
+- Generate mock `mockgen -source {path/to/interface} -destination {path/to/generate/mock} -package {package name}`

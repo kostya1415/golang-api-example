@@ -189,13 +189,14 @@ func TestCouponsService_CreateCoupon(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
-			out, err := client.CreateCoupon(ctx, tt.request)
-			if err != nil {
+			if out, err := client.CreateCoupon(ctx, tt.request); err != nil {
 				if tt.expected.err == nil {
 					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
 				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
 					t.Error(err.Error())
 				}
+			} else if tt.expected.err != nil {
+				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
 			} else {
 				if _, err := uuid.Parse(out.Id); err != nil ||
 					tt.expected.response.Title != out.Title ||

@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type Repository interface {
+type RepoInterface interface {
 	Create(ctx context.Context, coupon dto.CreateCoupon) (uuid.UUID, error)
 	Update(ctx context.Context, coupon dto.EditCoupon) error
 	GetList(ctx context.Context, params dto.GetCoupons) ([]dto.Coupon, error)
