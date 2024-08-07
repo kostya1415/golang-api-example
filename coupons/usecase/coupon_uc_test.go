@@ -188,15 +188,10 @@ func TestCouponUseCase_Create(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.mock()
-			if coupon, err := uc.Create(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else {
+			coupon, err := uc.Create(ctx, tt.request)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
 				if coupon.Uuid.String() != coupon.Uuid.String() ||
 					tt.expected.response.Title != coupon.Title ||
 					tt.expected.response.Description != coupon.Description ||
@@ -486,15 +481,10 @@ func TestCouponUseCase_Update(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.mock()
-			if coupon, err := uc.Update(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else {
+			coupon, err := uc.Update(ctx, tt.request)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
 				if coupon.Uuid.String() != coupon.Uuid.String() ||
 					tt.expected.response.Title != coupon.Title ||
 					tt.expected.response.Description != coupon.Description ||
@@ -751,28 +741,25 @@ func TestCouponUseCase_GetList(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.mock()
-			if couponPage, err := uc.GetList(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else if len(couponPage.List) != len(tt.expected.response.List) ||
-				tt.expected.response.Page != couponPage.Page ||
-				tt.expected.response.Pages != couponPage.Pages ||
-				tt.expected.response.Total != couponPage.Total ||
-				tt.expected.response.Limit != couponPage.Limit {
-				t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, couponPage)
-			} else {
-				for i, coupon := range couponPage.List {
-					expCoupon := tt.expected.response.List[i]
-					if coupon.Uuid == uuid.Nil ||
-						expCoupon.Title != coupon.Title ||
-						expCoupon.Description != coupon.Description ||
-						expCoupon.Promocode != coupon.Promocode {
-						t.Errorf("Out -> \nWant: %q\nGot : %q", expCoupon, coupon)
+			couponPage, err := uc.GetList(ctx, tt.request)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
+				if len(couponPage.List) != len(tt.expected.response.List) ||
+					tt.expected.response.Page != couponPage.Page ||
+					tt.expected.response.Pages != couponPage.Pages ||
+					tt.expected.response.Total != couponPage.Total ||
+					tt.expected.response.Limit != couponPage.Limit {
+					t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, couponPage)
+				} else {
+					for i, coupon := range couponPage.List {
+						expCoupon := tt.expected.response.List[i]
+						if coupon.Uuid == uuid.Nil ||
+							expCoupon.Title != coupon.Title ||
+							expCoupon.Description != coupon.Description ||
+							expCoupon.Promocode != coupon.Promocode {
+							t.Errorf("Out -> \nWant: %q\nGot : %q", expCoupon, coupon)
+						}
 					}
 				}
 			}
@@ -859,15 +846,10 @@ func TestCouponUseCase_GetByUuid(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.mock()
-			if coupon, err := uc.GetByUuid(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else {
+			coupon, err := uc.GetByUuid(ctx, tt.request)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
 				if coupon.Uuid.String() != coupon.Uuid.String() ||
 					tt.expected.response.Title != coupon.Title ||
 					tt.expected.response.Description != coupon.Description ||
@@ -943,14 +925,8 @@ func TestCouponUseCase_Delete(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.mock()
-			if err := uc.Delete(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
+			if errT := helper.TestCompErrs(uc.Delete(ctx, tt.request), tt.expected.err); errT != nil {
+				t.Error(errT.Error())
 			}
 		})
 	}

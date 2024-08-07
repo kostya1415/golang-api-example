@@ -102,14 +102,9 @@ func TestCouponRepo_Create(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
-			if _, err := repo.Create(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
+			_, err := repo.Create(ctx, tt.request)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
 			}
 		})
 	}
@@ -228,14 +223,8 @@ func TestCouponRepo_Update(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
-			if err := repo.Update(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
+			if errT := helper.TestCompErrs(repo.Update(ctx, tt.request), tt.expected.err); errT != nil {
+				t.Error(errT.Error())
 			}
 		})
 	}
@@ -372,24 +361,20 @@ func TestCouponRepo_GetList(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
 			res, err := repo.GetList(ctx, tt.request)
-			if err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else if len(res) != len(tt.expected.response) {
-				t.Errorf("Out length -> \nWant: %d\nGot : %d", len(tt.expected.response), len(res))
-			} else {
-				for i, coupon := range res {
-					expCoupon := tt.expected.response[i]
-					if coupon.Uuid == uuid.Nil ||
-						expCoupon.Title != coupon.Title ||
-						expCoupon.Description != coupon.Description ||
-						expCoupon.Promocode != coupon.Promocode {
-						t.Errorf("Out -> \nWant: %q\nGot : %q", expCoupon, coupon)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
+				if len(res) != len(tt.expected.response) {
+					t.Errorf("Out length -> \nWant: %d\nGot : %d", len(tt.expected.response), len(res))
+				} else {
+					for i, coupon := range res {
+						expCoupon := tt.expected.response[i]
+						if coupon.Uuid == uuid.Nil ||
+							expCoupon.Title != coupon.Title ||
+							expCoupon.Description != coupon.Description ||
+							expCoupon.Promocode != coupon.Promocode {
+							t.Errorf("Out -> \nWant: %q\nGot : %q", expCoupon, coupon)
+						}
 					}
 				}
 			}
@@ -464,16 +449,13 @@ func TestCouponRepo_GetListTotal(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
-			if res, err := repo.GetListTotal(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
+			res, err := repo.GetListTotal(ctx, tt.request)
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
+				if res != tt.expected.response {
+					t.Errorf("Out total -> \nWant: %d\nGot : %d", tt.expected.response, res)
 				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else if res != tt.expected.response {
-				t.Errorf("Out length -> \nWant: %d\nGot : %d", tt.expected.response, res)
 			}
 		})
 	}
@@ -581,19 +563,15 @@ func TestCouponRepo_GetByUuid(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
 			coupon, err := repo.GetByUuid(ctx, tt.request)
-			if err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
+				if coupon.Uuid == uuid.Nil ||
+					tt.expected.response.Title != coupon.Title ||
+					tt.expected.response.Description != coupon.Description ||
+					tt.expected.response.Promocode != coupon.Promocode {
+					t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, coupon)
 				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else if coupon.Uuid == uuid.Nil ||
-				tt.expected.response.Title != coupon.Title ||
-				tt.expected.response.Description != coupon.Description ||
-				tt.expected.response.Promocode != coupon.Promocode {
-				t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, coupon)
 			}
 		})
 	}
@@ -701,19 +679,15 @@ func TestCouponRepo_GetByPromocode(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
 			coupon, err := repo.GetByPromocode(ctx, tt.request)
-			if err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
+			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
+				t.Error(errT.Error())
+			} else if err == nil {
+				if coupon.Uuid == uuid.Nil ||
+					tt.expected.response.Title != coupon.Title ||
+					tt.expected.response.Description != coupon.Description ||
+					tt.expected.response.Promocode != coupon.Promocode {
+					t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, coupon)
 				}
-			} else if tt.expected.err != nil {
-				t.Errorf("Err -> \nWant: %q\nGot: none\n", tt.expected.err)
-			} else if coupon.Uuid == uuid.Nil ||
-				tt.expected.response.Title != coupon.Title ||
-				tt.expected.response.Description != coupon.Description ||
-				tt.expected.response.Promocode != coupon.Promocode {
-				t.Errorf("Out -> \nWant: %q\nGot : %q", tt.expected.response, coupon)
 			}
 		})
 	}
@@ -789,12 +763,8 @@ func TestCouponRepo_DeleteByUuid(t *testing.T) {
 	for scenario, tt := range tests {
 		t.Run(scenario, func(t *testing.T) {
 			tt.expected.sql()
-			if err := repo.DeleteByUuid(ctx, tt.request); err != nil {
-				if tt.expected.err == nil {
-					t.Errorf("Err -> \nWant: none\nGot: %q\n", err)
-				} else if err = helper.TestCompErrs(err, tt.expected.err); err != nil {
-					t.Error(err.Error())
-				}
+			if errT := helper.TestCompErrs(repo.DeleteByUuid(ctx, tt.request), tt.expected.err); errT != nil {
+				t.Error(errT.Error())
 			}
 		})
 	}
