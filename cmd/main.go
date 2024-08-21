@@ -7,6 +7,7 @@ import (
 	"coupons/coupons/repository"
 	"coupons/coupons/usecase"
 	"coupons/internal/logger"
+	"coupons/internal/middleware"
 	"coupons/internal/validator"
 	"database/sql"
 	"fmt"
@@ -48,7 +49,7 @@ func main() {
 		}
 	}(db)
 
-	s := grpc.NewServer()
+	s := newGrpcServer(cnf)
 
 	coupons_gen.RegisterGrpcCouponsServiceServer(s, getCouponController(db, validate, logSrv))
 	reflection.Register(s)
@@ -93,6 +94,10 @@ func connectDb(cnf *config.Config, logSrv *zerolog.Logger) (*sql.DB, error) {
 	connect.Logger = logSrv
 
 	return sql.Open("mysql", connect.FormatDSN())
+}
+
+func newGrpcServer(cnf *config.Config) *grpc.Server {
+	return grpc.NewServer(grpc.UnaryInterceptor(middleware.ContextTimeoutUnaryInterceptor(cnf.Grpc.Timeout)))
 }
 
 func getCouponController(db *sql.DB, validate *validator.Validator, logSrv *zerolog.Logger) *controller.CouponController {

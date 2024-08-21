@@ -3,6 +3,7 @@ package config
 import (
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
+	"time"
 )
 
 type Config struct {
@@ -11,7 +12,8 @@ type Config struct {
 }
 
 type Grpc struct {
-	Port int `envconfig:"GRPC_PORT"`
+	Port    int           `envconfig:"GRPC_PORT"`
+	Timeout time.Duration `envconfig:"GRPC_TIMEOUT"`
 }
 
 type Database struct {
