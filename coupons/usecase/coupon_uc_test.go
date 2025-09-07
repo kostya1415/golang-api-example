@@ -192,7 +192,7 @@ func TestCouponUseCase_Create(t *testing.T) {
 			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
 				t.Error(errT.Error())
 			} else if err == nil {
-				if coupon.Uuid.String() != coupon.Uuid.String() ||
+				if tt.expected.response.Uuid.String() != coupon.Uuid.String() ||
 					tt.expected.response.Title != coupon.Title ||
 					tt.expected.response.Description != coupon.Description ||
 					tt.expected.response.Promocode != coupon.Promocode {
@@ -485,7 +485,7 @@ func TestCouponUseCase_Update(t *testing.T) {
 			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
 				t.Error(errT.Error())
 			} else if err == nil {
-				if coupon.Uuid.String() != coupon.Uuid.String() ||
+				if tt.expected.response.Uuid.String() != coupon.Uuid.String() ||
 					tt.expected.response.Title != coupon.Title ||
 					tt.expected.response.Description != coupon.Description ||
 					tt.expected.response.Promocode != coupon.Promocode {
@@ -850,7 +850,7 @@ func TestCouponUseCase_GetByUuid(t *testing.T) {
 			if errT := helper.TestCompErrs(err, tt.expected.err); errT != nil {
 				t.Error(errT.Error())
 			} else if err == nil {
-				if coupon.Uuid.String() != coupon.Uuid.String() ||
+				if tt.expected.response.Uuid.String() != coupon.Uuid.String() ||
 					tt.expected.response.Title != coupon.Title ||
 					tt.expected.response.Description != coupon.Description ||
 					tt.expected.response.Promocode != coupon.Promocode {

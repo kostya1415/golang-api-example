@@ -3,16 +3,19 @@ include .env
 step ?=
 
 up:
-	docker-compose up -d && docker-compose exec app bash
+	docker compose up -d && docker-compose exec app bash
 
 stop:
-	docker-compose stop
+	docker compose stop
 
 run:
 	go run cmd/main.go
 
 proto-gen:
 	protoc --proto_path=coupons/coupons_gen --go_out=coupons/coupons_gen --go_opt=paths=source_relative --go-grpc_out=coupons/coupons_gen --go-grpc_opt=paths=source_relative coupons.proto
+
+lint:
+	golangci-lint run ./...
 
 test:
 	go test ./coupons/... -v

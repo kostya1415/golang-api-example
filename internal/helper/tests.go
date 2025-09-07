@@ -36,7 +36,7 @@ func TestCompErrs(real interface{}, expect interface{}) error {
 	}
 
 	if er.Error() != erExp.Error() {
-		return errors.New(fmt.Sprintf("Err -> \nWant: %q\nGot: %q\n", erExp, er))
+		return fmt.Errorf("Err -> \nWant: %q\nGot: %q\n", erExp, er)
 	}
 
 	type grpcError interface {
@@ -47,7 +47,7 @@ func TestCompErrs(real interface{}, expect interface{}) error {
 	erExpGrpc, okExp := erExp.(grpcError)
 
 	if ok != okExp {
-		return errors.New(fmt.Sprintf("Err (incompatible error types) -> \nWant: grpc %t\nGot grpc: %t\n", okExp, ok))
+		return fmt.Errorf("Err (incompatible error types) -> \nWant: grpc %t\nGot grpc: %t\n", okExp, ok)
 	}
 
 	if !ok && !okExp {
@@ -55,7 +55,7 @@ func TestCompErrs(real interface{}, expect interface{}) error {
 	}
 
 	if erGrpc.GRPCStatus().Code().String() != erExpGrpc.GRPCStatus().Code().String() {
-		return errors.New(fmt.Sprintf("Err (incompatible grpc status) -> \nWant: %s\nGot: %s\n", erExpGrpc.GRPCStatus().Code().String(), erGrpc.GRPCStatus().Code().String()))
+		return fmt.Errorf("Err (incompatible grpc status) -> \nWant: %s\nGot: %s\n", erExpGrpc.GRPCStatus().Code().String(), erGrpc.GRPCStatus().Code().String())
 	}
 
 	return nil
