@@ -20,6 +20,7 @@ import (
 	"os/signal"
 	"strconv"
 	"syscall"
+	"time"
 )
 
 func main() {
@@ -51,7 +52,7 @@ func main() {
 
 	s := newGrpcServer(cnf)
 
-	coupons_gen.RegisterGrpcCouponsServiceServer(s, getCouponController(db, validate, logSrv))
+	coupons_gen.RegisterGrpcCouponsServiceServer(s, newCouponController(db, validate, logSrv))
 	reflection.Register(s)
 
 	listener, err := net.Listen("tcp", ":"+strconv.Itoa(cnf.Grpc.Port))
@@ -80,7 +81,10 @@ func main() {
 	<-quit
 
 	fmt.Println()
-	fmt.Println("Coupons API shutting down")
+	fmt.Println("Coupons API shutting down...")
+
+	stopGrpcServer(s, cnf.Grpc.StopTimeout)
+
 	fmt.Println("Goodbye!")
 }
 
@@ -100,7 +104,21 @@ func newGrpcServer(cnf *config.Config) *grpc.Server {
 	return grpc.NewServer(grpc.UnaryInterceptor(middleware.ContextTimeoutUnaryInterceptor(cnf.Grpc.Timeout)))
 }
 
-func getCouponController(db *sql.DB, validate *validator.Validator, logSrv *zerolog.Logger) *controller.CouponController {
+func stopGrpcServer(s *grpc.Server, timeout time.Duration) {
+	stopped := make(chan struct{})
+	go func() {
+		s.GracefulStop()
+		close(stopped)
+	}()
+	select {
+	case <-stopped:
+	case <-time.After(timeout):
+		fmt.Println("Timeout exceeded. Forcing stop gRPC server...")
+		s.Stop()
+	}
+}
+
+func newCouponController(db *sql.DB, validate *validator.Validator, logSrv *zerolog.Logger) *controller.CouponController {
 	repo := repository.NewCouponMariaDb(db, logSrv)
 	uc := usecase.NewCouponUseCase(repo)
 	c := controller.NewCouponController(uc, validate)

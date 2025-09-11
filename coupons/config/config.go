@@ -12,8 +12,9 @@ type Config struct {
 }
 
 type Grpc struct {
-	Port    int           `envconfig:"GRPC_PORT"`
-	Timeout time.Duration `envconfig:"GRPC_TIMEOUT"`
+	Port        int           `envconfig:"GRPC_PORT"`
+	Timeout     time.Duration `envconfig:"GRPC_TIMEOUT"`
+	StopTimeout time.Duration `envconfig:"GRPC_STOP_TIMEOUT"`
 }
 
 type Database struct {
